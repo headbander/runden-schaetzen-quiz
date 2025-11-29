@@ -1,0 +1,1350 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>💰 Runden & Schätzen - Interaktiv</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            padding: 20px;
+            color: #333;
+        }
+
+        .container {
+            max-width: 900px;
+            margin: 0 auto;
+            background: white;
+            border-radius: 20px;
+            padding: 30px;
+            box-shadow: 0 20px 60px rgba(0,0,0,0.3);
+        }
+
+        header {
+            text-align: center;
+            margin-bottom: 30px;
+            padding-bottom: 20px;
+            border-bottom: 3px solid #667eea;
+        }
+
+        h1 {
+            color: #667eea;
+            font-size: 2.5em;
+            margin-bottom: 10px;
+        }
+
+        .subtitle {
+            color: #666;
+            font-size: 1.1em;
+        }
+
+        .progress-container {
+            background: #f0f0f0;
+            border-radius: 10px;
+            height: 30px;
+            margin: 20px 0;
+            overflow: hidden;
+        }
+
+        .progress-bar {
+            background: linear-gradient(90deg, #667eea 0%, #764ba2 100%);
+            height: 100%;
+            width: 0%;
+            transition: width 0.5s ease;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            font-weight: bold;
+        }
+
+        .level {
+            background: #f8f9fa;
+            border-left: 5px solid #667eea;
+            padding: 20px;
+            margin: 20px 0;
+            border-radius: 10px;
+        }
+
+        .level h2 {
+            color: #667eea;
+            margin-bottom: 15px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .task {
+            background: white;
+            padding: 20px;
+            margin: 15px 0;
+            border-radius: 10px;
+            border: 2px solid #e0e0e0;
+        }
+
+        .task h3 {
+            color: #764ba2;
+            margin-bottom: 15px;
+        }
+
+        input[type="text"], input[type="number"], textarea {
+            width: 100%;
+            padding: 12px;
+            border: 2px solid #ddd;
+            border-radius: 8px;
+            font-size: 16px;
+            margin: 5px 0;
+            transition: border-color 0.3s;
+        }
+
+        input[type="text"]:focus, input[type="number"]:focus, textarea:focus {
+            outline: none;
+            border-color: #667eea;
+        }
+
+        textarea {
+            min-height: 80px;
+            resize: vertical;
+        }
+
+        .button-group {
+            display: flex;
+            gap: 10px;
+            margin-top: 15px;
+            flex-wrap: wrap;
+        }
+
+        button {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            border: none;
+            padding: 12px 25px;
+            border-radius: 8px;
+            font-size: 16px;
+            cursor: pointer;
+            transition: transform 0.2s, box-shadow 0.2s;
+        }
+
+        button:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(102, 126, 234, 0.4);
+        }
+
+        button:active {
+            transform: translateY(0);
+        }
+
+        .check-btn {
+            background: #28a745;
+        }
+
+        .check-btn:hover {
+            box-shadow: 0 5px 15px rgba(40, 167, 69, 0.4);
+        }
+
+        .hint-btn {
+            background: #ffc107;
+            color: #333;
+        }
+
+        .feedback {
+            padding: 15px;
+            border-radius: 8px;
+            margin-top: 15px;
+            display: none;
+        }
+
+        .feedback.correct {
+            background: #d4edda;
+            border: 2px solid #28a745;
+            color: #155724;
+            display: block;
+        }
+
+        .feedback.incorrect {
+            background: #f8d7da;
+            border: 2px solid #dc3545;
+            color: #721c24;
+            display: block;
+        }
+
+        .feedback.hint {
+            background: #fff3cd;
+            border: 2px solid #ffc107;
+            color: #856404;
+            display: block;
+        }
+
+        .info-box {
+            background: #e7f3ff;
+            border-left: 5px solid #2196F3;
+            padding: 15px;
+            margin: 15px 0;
+            border-radius: 5px;
+        }
+
+        .warning-box {
+            background: #fff3cd;
+            border-left: 5px solid #ffc107;
+            padding: 15px;
+            margin: 15px 0;
+            border-radius: 5px;
+        }
+
+        .example-box {
+            background: #f0f0f0;
+            padding: 15px;
+            border-radius: 8px;
+            margin: 10px 0;
+            font-family: monospace;
+        }
+
+        .score-display {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 20px;
+            border-radius: 10px;
+            text-align: center;
+            margin: 20px 0;
+            font-size: 1.2em;
+        }
+
+        .emoji-rating {
+            font-size: 3em;
+            margin: 10px 0;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            margin: 15px 0;
+        }
+
+        table, th, td {
+            border: 1px solid #ddd;
+        }
+
+        th, td {
+            padding: 12px;
+            text-align: left;
+        }
+
+        th {
+            background: #667eea;
+            color: white;
+        }
+
+        tr:nth-child(even) {
+            background: #f8f9fa;
+        }
+
+        .radio-group {
+            display: flex;
+            gap: 20px;
+            margin: 10px 0;
+        }
+
+        .radio-group label {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            cursor: pointer;
+        }
+
+        @media (max-width: 768px) {
+            h1 {
+                font-size: 1.8em;
+            }
+
+            .container {
+                padding: 15px;
+            }
+
+            .button-group {
+                flex-direction: column;
+            }
+
+            button {
+                width: 100%;
+            }
+        }
+
+        .completed {
+            opacity: 0.7;
+        }
+
+        .completed::after {
+            content: " ✓";
+            color: #28a745;
+            font-weight: bold;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <header>
+            <h1>💰 RUNDEN & SCHÄTZEN</h1>
+            <p class="subtitle">Dein Geld im Griff! | Klasse 9</p>
+        </header>
+
+        <div class="progress-container">
+            <div class="progress-bar" id="progressBar">0%</div>
+        </div>
+
+        <div class="score-display" id="scoreDisplay">
+            <div>🎯 Deine Punkte: <span id="currentScore">0</span> / <span id="maxScore">100</span></div>
+            <div style="font-size: 0.9em; margin-top: 5px;">Aufgaben abgeschlossen: <span id="completedTasks">0</span> / <span id="totalTasks">8</span></div>
+        </div>
+
+        <!-- LEVEL 1 -->
+        <div class="level">
+            <h2>🎯 LEVEL 1: Was ist das überhaupt?</h2>
+            
+            <div class="task">
+                <h3>🔍 Entdecke selbst!</h3>
+                <p><strong>Situation:</strong> Lisa hat 47,80€ auf ihrem Handy. Sie erzählt ihrer Freundin: "Ich hab ungefähr 50€ drauf."</p>
+                <p><strong>Frage:</strong> Was hat Lisa gemacht? Warum sagt sie nicht 47,80€?</p>
+                <textarea id="task1" placeholder="Deine Antwort..."></textarea>
+                <div class="button-group">
+                    <button class="check-btn" onclick="checkTask1()">Antwort prüfen</button>
+                    <button class="hint-btn" onclick="showHint(1)">💡 Tipp</button>
+                    <button onclick="showSolution1()" style="background: #17a2b8;">📖 Lösung zeigen</button>
+                </div>
+                <div class="feedback" id="feedback1"></div>
+            </div>
+
+            <div class="info-box">
+                <h4>💡 Das steckt dahinter</h4>
+                <p><strong>RUNDEN</strong> = Eine Zahl vereinfachen, damit sie leichter zu merken ist</p>
+                <p style="margin-top: 10px;">Beispiele:</p>
+                <ul style="margin-left: 20px; margin-top: 5px;">
+                    <li>47,80€ → 50€ (auf Zehner gerundet)</li>
+                    <li>2.987 Leute → 3.000 Leute (auf Tausender gerundet)</li>
+                </ul>
+                <p style="margin-top: 15px;"><strong>SCHÄTZEN</strong> = Ungefähr ausrechnen, ohne alles genau zu rechnen</p>
+                <p style="margin-top: 5px;">Beispiel: 3 T-Shirts à 19,99€ → Schätzung: 3 × 20€ = 60€</p>
+            </div>
+
+            <div class="example-box">
+                <strong>🎲 Die Regeln (ganz einfach!):</strong><br><br>
+                Zahl: 47<br>
+                &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;↑ Diese Ziffer schaust du an<br><br>
+                Ist sie 0, 1, 2, 3, 4? → AB-runden (zur 40)<br>
+                Ist sie 5, 6, 7, 8, 9? → AUF-runden (zur 50)<br><br>
+                47 → 50 ✓
+            </div>
+        </div>
+
+        <!-- LEVEL 2 -->
+        <div class="level">
+            <h2>🛒 LEVEL 2: Real-Life-Training</h2>
+            
+            <div class="task">
+                <h3>Aufgabe 2: Shopping Challenge</h3>
+                <p>Du hast <strong>genau 20€</strong> und gehst zu MediaMarkt. Du willst dir was zum Zocken kaufen:</p>
+                <table>
+                    <tr><th>Artikel</th><th>Preis</th></tr>
+                    <tr><td>Gaming-Mauspad</td><td>8,99€</td></tr>
+                    <tr><td>USB-Kabel</td><td>4,49€</td></tr>
+                    <tr><td>Handy-Hülle</td><td>6,99€</td></tr>
+                </table>
+                
+                <p style="margin-top: 15px;"><strong>a) Runde jeden Preis auf volle Euro:</strong></p>
+                <div>
+                    Gaming-Mauspad: <input type="number" id="task2a1" style="width: 80px;"> €<br>
+                    USB-Kabel: <input type="number" id="task2a2" style="width: 80px;"> €<br>
+                    Handy-Hülle: <input type="number" id="task2a3" style="width: 80px;"> €
+                </div>
+
+                <p style="margin-top: 15px;"><strong>b) Schätze: Reichen deine 20€ für ALLES?</strong></p>
+                <div class="radio-group">
+                    <label><input type="radio" name="task2b" value="ja"> JA</label>
+                    <label><input type="radio" name="task2b" value="nein"> NEIN</label>
+                </div>
+
+                <div class="button-group">
+                    <button class="check-btn" onclick="checkTask2()">Lösung prüfen</button>
+                    <button class="hint-btn" onclick="showHint(2)">💡 Tipp</button>
+                    <button onclick="showSolution2()" style="background: #17a2b8;">📖 Lösung zeigen</button>
+                </div>
+                <div class="feedback" id="feedback2"></div>
+            </div>
+
+            <div class="task">
+                <h3>Aufgabe 3: Benzin-Rechner 🚗</h3>
+                <div class="info-box">
+                    <p><strong>Situation:</strong> Sarah macht den Führerschein. Ihr Auto verbraucht 6 Liter auf 100 km.</p>
+                    <p>Sie fährt 15 km zur Arbeit (hin und zurück = 30 km pro Tag) an 20 Tagen pro Monat.</p>
+                </div>
+
+                <p><strong>Aktueller Benzinpreis (recherchiere oder schätze):</strong></p>
+                <input type="number" id="benzinpreis" step="0.1" placeholder="z.B. 1.70"> € pro Liter
+
+                <p style="margin-top: 15px;"><strong>a) Wie viele Kilometer fährt sie pro Monat?</strong></p>
+                30 km × 20 Tage = <input type="number" id="task3a" style="width: 100px;"> km
+
+                <p style="margin-top: 15px;"><strong>b) Wie viel Benzin braucht sie pro Monat?</strong></p>
+                <input type="number" id="task3b" style="width: 100px;"> Liter
+
+                <p style="margin-top: 15px;"><strong>c) Was kostet das pro Monat?</strong></p>
+                <input type="number" id="task3c" style="width: 100px;"> €
+
+                <div class="button-group">
+                    <button class="check-btn" onclick="checkTask3()">Lösung prüfen</button>
+                    <button class="hint-btn" onclick="showHint(3)">💡 Tipp</button>
+                    <button onclick="showSolution3()" style="background: #17a2b8;">📖 Lösung zeigen</button>
+                </div>
+                <div class="feedback" id="feedback3"></div>
+            </div>
+        </div>
+
+        <!-- LEVEL 3 -->
+        <div class="level">
+            <h2>🧠 LEVEL 3: Fermi-Challenge (für Profis!)</h2>
+            
+            <div class="info-box">
+                <h4>Was sind Fermi-Probleme?</h4>
+                <p><strong>Fermi-Probleme</strong> sind Schätzfragen, wo du die Antwort UNMÖGLICH genau wissen kannst. Du musst clever überlegen und schätzen!</p>
+                <p style="margin-top: 10px;"><strong>Beispiel:</strong> "Wie viele Friseure gibt es in Berlin?"</p>
+                <p>Du weißt das nicht genau → ABER du kannst es ungefähr herausfinden!</p>
+            </div>
+
+            <div class="task">
+                <h3>Aufgabe 4: Pizza-Wahnsinn 🍕</h3>
+                <p><strong>Die große Frage:</strong> Wie viele Pizzen werden PRO TAG in deiner Stadt gegessen?</p>
+
+                <p style="margin-top: 15px;"><strong>Schritt 1:</strong> Einwohner deiner Stadt (recherchiere!)</p>
+                Stadt: <input type="text" id="city" placeholder="z.B. Berlin" style="width: 200px;">
+                Einwohner: <input type="number" id="task4a" placeholder="z.B. 100000">
+
+                <p style="margin-top: 15px;"><strong>Schritt 2:</strong> Wie viele Leute essen heute Pizza? (schätze!)</p>
+                <p style="font-size: 0.9em; color: #666;">Nicht jeder isst jeden Tag Pizza. Vielleicht 1 von 10 Leuten?</p>
+                <input type="number" id="task4b" placeholder="z.B. 10000"> Leute essen heute Pizza
+
+                <p style="margin-top: 15px;"><strong>Schritt 3:</strong> Wie viele Pizzen sind das?</p>
+                <p style="font-size: 0.9em; color: #666;">Manche essen alleine, manche bestellen eine ganze Pizza für die Familie. Im Schnitt vielleicht 2 Leute pro Pizza?</p>
+                <input type="number" id="task4c" placeholder="z.B. 5000"> Pizzen pro Tag
+
+                <div class="button-group">
+                    <button class="check-btn" onclick="checkTask4()">Berechnung prüfen</button>
+                    <button class="hint-btn" onclick="showHint(4)">💡 Tipp</button>
+                    <button onclick="showSolution4()" style="background: #17a2b8;">📖 Lösung zeigen</button>
+                </div>
+                <div class="feedback" id="feedback4"></div>
+            </div>
+
+            <div class="task">
+                <h3>Aufgabe 5: Handy-Hammer 📱</h3>
+                <p><strong>Die große Frage:</strong> Wie viele Stunden verbringst DU pro Jahr am Handy?</p>
+
+                <p style="margin-top: 15px;"><strong>Schritt 1:</strong> Wie viele Stunden warst du heute am Handy?</p>
+                <input type="number" id="task5a" placeholder="z.B. 3" step="0.5"> Stunden pro Tag
+
+                <p style="margin-top: 15px;"><strong>Schritt 2:</strong> Hochrechnung aufs Jahr</p>
+                <input type="number" id="task5b" placeholder="Stunden pro Jahr"> Stunden pro Jahr
+
+                <p style="margin-top: 15px;"><strong>Schritt 3:</strong> Wie viele TAGE sind das?</p>
+                <input type="number" id="task5c" placeholder="Tage"> Tage
+
+                <div class="button-group">
+                    <button class="check-btn" onclick="checkTask5()">Berechnung prüfen</button>
+                    <button class="hint-btn" onclick="showHint(5)">💡 Tipp</button>
+                    <button onclick="showSolution5()" style="background: #17a2b8;">📖 Lösung zeigen</button>
+                </div>
+                <div class="feedback" id="feedback5"></div>
+            </div>
+        </div>
+
+        <!-- LEVEL 4 -->
+        <div class="level">
+            <h2>🎮 LEVEL 4: Boss-Fight</h2>
+            
+            <div class="task">
+                <h3>Aufgabe 6: Konzert-Budget 🎸</h3>
+                <p>Du und 3 Freunde wollt zu einem Konzert. Kalkuliere die Kosten!</p>
+
+                <table>
+                    <tr><th>Was</th><th>Kosten</th></tr>
+                    <tr>
+                        <td>Ticket (× 4 Leute)</td>
+                        <td><input type="number" id="task6a" style="width: 80px;"> € pro Person = <span id="task6a_total">0</span> € total</td>
+                    </tr>
+                    <tr>
+                        <td>Bahn/Bus (hin & zurück, × 4)</td>
+                        <td><input type="number" id="task6b" style="width: 80px;"> € pro Person = <span id="task6b_total">0</span> € total</td>
+                    </tr>
+                    <tr>
+                        <td>Essen/Trinken (× 4)</td>
+                        <td><input type="number" id="task6c" style="width: 80px;"> € pro Person = <span id="task6c_total">0</span> € total</td>
+                    </tr>
+                    <tr style="background: #667eea; color: white; font-weight: bold;">
+                        <td>GESAMT</td>
+                        <td><span id="task6_total">0</span> €</td>
+                    </tr>
+                    <tr>
+                        <td>Pro Person</td>
+                        <td><span id="task6_per_person">0</span> €</td>
+                    </tr>
+                </table>
+
+                <p style="margin-top: 15px;"><strong>Kannst du mit 80€ Taschengeld dabei sein?</strong></p>
+                <div class="radio-group">
+                    <label><input type="radio" name="task6" value="ja"> JA</label>
+                    <label><input type="radio" name="task6" value="nein"> NEIN</label>
+                </div>
+
+                <div class="button-group">
+                    <button class="check-btn" onclick="checkTask6()">Prüfen</button>
+                    <button class="hint-btn" onclick="showHint(6)">💡 Tipp</button>
+                    <button onclick="showSolution6()" style="background: #17a2b8;">📖 Lösung zeigen</button>
+                </div>
+                <div class="feedback" id="feedback6"></div>
+            </div>
+
+            <div class="task">
+                <h3>Aufgabe 7: YouTube-Einnahmen 💰</h3>
+                <div class="info-box">
+                    <p><strong>Was du wissen musst:</strong> YouTuber verdienen ca. 1-3€ pro 1.000 Aufrufe (abhängig von Werbung)</p>
+                </div>
+
+                <p><strong>Suche dir ein Video aus:</strong></p>
+                Video-Aufrufe: <input type="number" id="task7a" placeholder="z.B. 2000000">
+
+                <p style="margin-top: 15px;"><strong>a) Runde die Aufrufe auf volle Hunderttausender:</strong></p>
+                <input type="number" id="task7b" placeholder="z.B. 2000000"> Aufrufe (gerundet)
+
+                <p style="margin-top: 15px;"><strong>b) Rechne in "pro 1.000 Aufrufe" um:</strong></p>
+                <input type="number" id="task7c" placeholder="z.B. 2000">
+
+                <p style="margin-top: 15px;"><strong>c) Schätze den Verdienst (bei 2€ pro 1.000 Aufrufe):</strong></p>
+                <input type="number" id="task7d" placeholder="z.B. 4000"> €
+
+                <div class="button-group">
+                    <button class="check-btn" onclick="checkTask7()">Berechnung prüfen</button>
+                    <button class="hint-btn" onclick="showHint(7)">💡 Tipp</button>
+                    <button onclick="showSolution7()" style="background: #17a2b8;">📖 Lösung zeigen</button>
+                </div>
+                <div class="feedback" id="feedback7"></div>
+            </div>
+        </div>
+
+        <!-- LEVEL 5 -->
+        <div class="level">
+            <h2>🏆 LEVEL 5: Wann NICHT runden?</h2>
+            
+            <div class="warning-box">
+                <strong>⚠️ WICHTIG:</strong> Manchmal ist Runden GEFÄHRLICH!
+            </div>
+
+            <div class="task">
+                <h3>Aufgabe 8: Finde die Situationen, wo Runden NICHT OK ist!</h3>
+                
+                <div style="margin: 15px 0;">
+                    <p><strong>Medizin (Packung sagt: 1,5 ml):</strong></p>
+                    <div class="radio-group">
+                        <label><input type="radio" name="task8a" value="ok"> Runden OK</label>
+                        <label><input type="radio" name="task8a" value="nicht"> NICHT runden!</label>
+                    </div>
+                </div>
+
+                <div style="margin: 15px 0;">
+                    <p><strong>Busfahrplan (Bus kommt um 7:47 Uhr):</strong></p>
+                    <div class="radio-group">
+                        <label><input type="radio" name="task8b" value="ok"> Runden OK</label>
+                        <label><input type="radio" name="task8b" value="nicht"> NICHT runden!</label>
+                    </div>
+                </div>
+
+                <div style="margin: 15px 0;">
+                    <p><strong>Rezept (175g Mehl):</strong></p>
+                    <div class="radio-group">
+                        <label><input type="radio" name="task8c" value="ok"> Runden OK</label>
+                        <label><input type="radio" name="task8c" value="nicht"> NICHT runden!</label>
+                    </div>
+                </div>
+
+                <div style="margin: 15px 0;">
+                    <p><strong>Entfernung Berlin-Hamburg im Gespräch:</strong></p>
+                    <div class="radio-group">
+                        <label><input type="radio" name="task8d" value="ok"> Runden OK</label>
+                        <label><input type="radio" name="task8d" value="nicht"> NICHT runden!</label>
+                    </div>
+                </div>
+
+                <div class="button-group">
+                    <button class="check-btn" onclick="checkTask8()">Alle Antworten prüfen</button>
+                    <button class="hint-btn" onclick="showHint(8)">💡 Tipp</button>
+                    <button onclick="showSolution8()" style="background: #17a2b8;">📖 Lösung zeigen</button>
+                </div>
+                <div class="feedback" id="feedback8"></div>
+            </div>
+        </div>
+
+        <!-- Final Score -->
+        <div class="score-display" id="finalScore" style="display: none;">
+            <div class="emoji-rating" id="emojiRating">🎯</div>
+            <h2>Endergebnis</h2>
+            <div style="font-size: 1.5em; margin: 15px 0;">
+                <span id="finalPoints">0</span> / 100 Punkte
+            </div>
+            <div id="ratingText" style="font-size: 1.2em; margin-top: 10px;"></div>
+            <button onclick="location.reload()" style="margin-top: 20px;">🔄 Nochmal probieren</button>
+        </div>
+    </div>
+
+    <script>
+        let totalScore = 0;
+        let maxScore = 100;
+        let completedTasks = 0;
+        let totalTasks = 8;
+
+        function updateProgress() {
+            const progress = (completedTasks / totalTasks) * 100;
+            document.getElementById('progressBar').style.width = progress + '%';
+            document.getElementById('progressBar').textContent = Math.round(progress) + '%';
+            document.getElementById('currentScore').textContent = totalScore;
+            document.getElementById('completedTasks').textContent = completedTasks;
+
+            if (completedTasks === totalTasks) {
+                showFinalScore();
+            }
+        }
+
+        function showFeedback(taskId, isCorrect, message) {
+            const feedback = document.getElementById('feedback' + taskId);
+            feedback.className = 'feedback ' + (isCorrect ? 'correct' : 'incorrect');
+            feedback.textContent = message;
+        }
+
+        function showHint(taskId) {
+            const hints = {
+                1: "💡 Lisa macht die Zahl einfacher. Wie nennt man das? Denk an 'rund machen'...",
+                2: "💡 Addiere die gerundeten Preise: 9€ + 4€ + 7€ = ? Vergleiche mit 20€!",
+                3: "💡 a) 30 km × 20 = ? | b) Wie viele 100km sind in der Gesamtstrecke? | c) Liter × Preis",
+                4: "💡 Es gibt keine 'richtige' Antwort! Wichtig ist deine Begründung. Wie viele Pizza-Esser schätzt du?",
+                5: "💡 a) Schätze realistisch (checke deine Screen Time!) | b) Stunden × 365 | c) Ergebnis ÷ 24",
+                6: "💡 Rechne alle Kosten zusammen und teile durch 4. Ist das Ergebnis unter 80€?",
+                7: "💡 a) Auf volle Hunderttausender runden | b) Durch 1.000 teilen | c) Mit 2€ multiplizieren",
+                8: "💡 Bei Gesundheit, genauen Zeitplänen und Rezepten → NICHT runden! Warum? Es könnte gefährlich werden!"
+            };
+            
+            const feedback = document.getElementById('feedback' + taskId);
+            feedback.className = 'feedback hint';
+            feedback.textContent = hints[taskId];
+        }
+
+        function checkTask1() {
+            const answer = document.getElementById('task1').value.toLowerCase();
+            if (answer.length > 10) {
+                if (answer.includes('rund') || answer.includes('einfach') || answer.includes('vereinfach')) {
+                    totalScore += 10;
+                    completedTasks++;
+                    updateProgress();
+                    showFeedback(1, true, "✅ Super! Lisa hat gerundet. 47,80€ ist schwer zu merken, 50€ ist einfacher!");
+                    document.getElementById('task1').disabled = true;
+                    document.querySelector('button[onclick="checkTask1()"]').disabled = true;
+                    document.querySelector('button[onclick="showHint(1)"]').disabled = true;
+                } else {
+                    showFeedback(1, false, "❌ Denk nochmal nach: Was macht Lisa mit der Zahl 47,80€? Sie macht sie zu 50€...");
+                }
+            } else {
+                showFeedback(1, false, "❌ Bitte schreibe etwas mehr. Erkläre, was Lisa mit der Zahl macht!");
+            }
+        }
+
+        function showSolution1() {
+            const feedback = document.getElementById('feedback1');
+            feedback.className = 'feedback correct';
+            feedback.innerHTML = `
+                <strong>✅ MUSTERLÖSUNG:</strong><br><br>
+                Lisa hat die Zahl <strong>gerundet</strong>. Sie macht aus 47,80€ die einfachere Zahl 50€.<br><br>
+                <strong>Warum?</strong><br>
+                • 50€ ist leichter zu merken als 47,80€<br>
+                • 50€ kann man schneller sagen<br>
+                • Die Zahl ist "runder" (keine Kommastellen)<br><br>
+                <strong>Das nennt man RUNDEN:</strong><br>
+                Eine komplizierte Zahl wird zu einer einfacheren Zahl gemacht.<br>
+                47,80€ liegt näher bei 50€ als bei 40€ → also rundet man AUF zu 50€.
+            `;
+        }
+
+        function showSolution2() {
+            const feedback = document.getElementById('feedback2');
+            feedback.className = 'feedback correct';
+            feedback.innerHTML = `
+                <strong>✅ MUSTERLÖSUNG:</strong><br><br>
+                <strong>a) Runden auf volle Euro:</strong><br>
+                • Gaming-Mauspad: 8,99€ → <strong>9€</strong> (8,99 ist fast 9)<br>
+                • USB-Kabel: 4,49€ → <strong>4€</strong> (4,49 ist näher bei 4 als bei 5)<br>
+                • Handy-Hülle: 6,99€ → <strong>7€</strong> (6,99 ist fast 7)<br><br>
+                
+                <strong>b) Schätzung:</strong><br>
+                9€ + 4€ + 7€ = <strong>20€</strong><br>
+                → Mit Rundung: <strong>JA, das Geld reicht!</strong><br><br>
+                
+                <strong>⚠️ ABER AUFGEPASST!</strong><br>
+                Echter Preis: 8,99€ + 4,49€ + 6,99€ = <strong>20,47€</strong><br>
+                → In Wirklichkeit: <strong>NEIN, das Geld reicht NICHT!</strong><br><br>
+                
+                <strong>🎯 Was lernen wir daraus?</strong><br>
+                Beim <strong>Budget planen</strong> sollte man lieber <strong>AUFrunden</strong>!<br>
+                Besser: 9€ + 5€ + 7€ = 21€ → Dann weiß man: "21€ nötig, habe nur 20€ → reicht nicht!"<br><br>
+                
+                <strong>Die Regel:</strong><br>
+                • Bei Geld ausgeben → lieber AUFrunden (sicherer!)<br>
+                • Bei Geld verdienen → lieber ABrunden (vorsichtiger!)
+            `;
+        }
+
+        function showSolution3() {
+            const feedback = document.getElementById('feedback3');
+            const benzinpreis = parseFloat(document.getElementById('benzinpreis').value) || 1.70;
+            feedback.className = 'feedback correct';
+            feedback.innerHTML = `
+                <strong>✅ MUSTERLÖSUNG (mit Benzinpreis ${benzinpreis}€):</strong><br><br>
+                
+                <strong>a) Kilometer pro Monat:</strong><br>
+                30 km × 20 Tage = <strong>600 km</strong><br>
+                <em>Erklärung: Sarah fährt jeden Tag 30km (15km hin + 15km zurück).
+                An 20 Tagen im Monat macht das 30 × 20 = 600 km.</em><br><br>
+                
+                <strong>b) Benzin pro Monat:</strong><br>
+                Schritt 1: Wie viele 100km sind in 600km? → 600 ÷ 100 = <strong>6 mal</strong><br>
+                Schritt 2: 6 Liter für jede 100km → 6 × 6 Liter = <strong>36 Liter</strong><br>
+                <em>Erklärung: Das Auto braucht 6 Liter für 100km. Bei 600km braucht es 6 × 6 = 36 Liter.</em><br><br>
+                
+                <strong>c) Kosten pro Monat:</strong><br>
+                36 Liter × ${benzinpreis}€ = <strong>${(36 * benzinpreis).toFixed(2)}€</strong><br>
+                <em>Gerundet: ca. ${Math.round(36 * benzinpreis)}€ pro Monat</em><br><br>
+                
+                <strong>🎯 Zusatzinfo:</strong><br>
+                Pro Jahr: ${(36 * benzinpreis).toFixed(2)}€ × 12 = <strong>${(36 * benzinpreis * 12).toFixed(2)}€</strong><br>
+                <em>Das sind über ${Math.round(36 * benzinpreis * 12 / 100) * 100}€ nur für Benzin! Dazu kommen noch Versicherung, Steuer, Reparaturen...</em><br><br>
+                
+                <strong>💡 Tipp zum Schätzen:</strong><br>
+                Mit Rundung: 40 Liter × 2€ = 80€ pro Monat<br>
+                → Schnell im Kopf gerechnet, ziemlich nah dran!
+            `;
+        }
+
+        function showSolution4() {
+            const feedback = document.getElementById('feedback4');
+            const city = document.getElementById('city').value || 'deiner Stadt';
+            const einwohner = parseInt(document.getElementById('task4a').value) || 100000;
+            
+            feedback.className = 'feedback correct';
+            feedback.innerHTML = `
+                <strong>✅ BEISPIEL-LÖSUNG für ${city} (${einwohner.toLocaleString()} Einwohner):</strong><br><br>
+                
+                <strong>⚠️ WICHTIG BEI FERMI-PROBLEMEN:</strong><br>
+                Es gibt <strong>KEINE einzige richtige Antwort</strong>!<br>
+                Wichtig ist dein <strong>Lösungsweg</strong> und deine <strong>Begründung</strong>.<br><br>
+                
+                <strong>Mögliche Lösung 1 (vorsichtig geschätzt):</strong><br>
+                1. <strong>${einwohner.toLocaleString()} Einwohner</strong><br>
+                2. Etwa <strong>1 von 10</strong> isst heute Pizza → ${Math.round(einwohner / 10).toLocaleString()} Leute<br>
+                3. <strong>2 Leute</strong> teilen sich 1 Pizza → ${Math.round(einwohner / 10 / 2).toLocaleString()} Pizzen<br>
+                <strong>Ergebnis: ca. ${Math.round(einwohner / 10 / 2).toLocaleString()} Pizzen pro Tag</strong><br><br>
+                
+                <strong>Mögliche Lösung 2 (optimistisch geschätzt):</strong><br>
+                1. <strong>${einwohner.toLocaleString()} Einwohner</strong><br>
+                2. Etwa <strong>1 von 5</strong> isst heute Pizza → ${Math.round(einwohner / 5).toLocaleString()} Leute<br>
+                3. <strong>1,5 Leute</strong> pro Pizza (manche alleine, manche Familie) → ${Math.round(einwohner / 5 / 1.5).toLocaleString()} Pizzen<br>
+                <strong>Ergebnis: ca. ${Math.round(einwohner / 5 / 1.5).toLocaleString()} Pizzen pro Tag</strong><br><br>
+                
+                <strong>🎯 Welche Schätzung ist "richtig"?</strong><br>
+                <strong>Beide!</strong> Es kommt darauf an, welche Annahmen man trifft:<br>
+                • Ist heute Freitag (mehr Pizzen) oder Montag (weniger)?<br>
+                • Gibt es viele Pizza-Restaurants in der Stadt?<br>
+                • Leben dort viele Studenten (essen mehr Pizza)?<br><br>
+                
+                <strong>💰 Bonus: Umsatz berechnen</strong><br>
+                Bei ca. ${Math.round(einwohner / 10 / 2).toLocaleString()} Pizzen × 8€ = <strong>${(Math.round(einwohner / 10 / 2) * 8).toLocaleString()}€ pro Tag</strong><br>
+                Pro Jahr: ca. <strong>${(Math.round(einwohner / 10 / 2) * 8 * 365 / 1000000).toFixed(1)} Millionen €</strong>!<br><br>
+                
+                <strong>🧠 Das Wichtigste:</strong><br>
+                Bei Fermi-Problemen geht es um <strong>logisches Denken</strong>, nicht um die exakte Zahl!
+            `;
+        }
+
+        function showSolution5() {
+            const feedback = document.getElementById('feedback5');
+            const stundenTag = 3; // Beispielwert
+            
+            feedback.className = 'feedback correct';
+            feedback.innerHTML = `
+                <strong>✅ BEISPIEL-LÖSUNG (mit 3 Stunden/Tag):</strong><br><br>
+                
+                <strong>Schritt 1: Stunden pro Tag</strong><br>
+                Schätzung: <strong>3 Stunden pro Tag</strong><br>
+                <em>(Tipp: Checke deine "Bildschirmzeit" in den Handy-Einstellungen!)</em><br><br>
+                
+                <strong>Schritt 2: Hochrechnung aufs Jahr</strong><br>
+                3 Stunden × 365 Tage = <strong>1.095 Stunden pro Jahr</strong><br>
+                <em>Gerundet: ca. 1.100 Stunden</em><br><br>
+                
+                <strong>Schritt 3: Umrechnung in Tage</strong><br>
+                1.095 Stunden ÷ 24 Stunden = <strong>45,6 Tage</strong><br>
+                <em>Gerundet: ca. 46 Tage = fast 1,5 MONATE!</em><br><br>
+                
+                <strong>😱 Krass, oder?</strong><br>
+                Mit 3 Stunden pro Tag verbringst du <strong>1,5 Monate im Jahr</strong> am Handy!<br><br>
+                
+                <strong>🔢 Andere Beispiele:</strong><br>
+                • 2 Std/Tag → 730 Std/Jahr → 30 Tage = <strong>1 Monat</strong><br>
+                • 4 Std/Tag → 1.460 Std/Jahr → 61 Tage = <strong>2 Monate</strong><br>
+                • 5 Std/Tag → 1.825 Std/Jahr → 76 Tage = <strong>2,5 Monate</strong><br>
+                • 6 Std/Tag → 2.190 Std/Jahr → 91 Tage = <strong>3 Monate!</strong><br><br>
+                
+                <strong>💡 Was könntest du in dieser Zeit machen?</strong><br>
+                Mit 46 Tagen (1.095 Stunden) könntest du:<br>
+                • Ein Musikinstrument lernen (50 Std = gut, 500 Std = Profi-Level!)<br>
+                • Eine neue Sprache lernen (500-1000 Std für Grundkenntnisse)<br>
+                • 1.095 km wandern (1 Std = 1 km)<br>
+                • 219 Filme schauen (je 5 Std)<br>
+                • 46 Tage durchschlafen 😴<br><br>
+                
+                <strong>🎯 Keine Wertung!</strong><br>
+                Handy ist nicht "schlecht" - aber es ist gut zu wissen, wie viel Zeit man damit verbringt!
+            `;
+        }
+
+        function showSolution6() {
+            const feedback = document.getElementById('feedback6');
+            feedback.className = 'feedback correct';
+            feedback.innerHTML = `
+                <strong>✅ BEISPIEL-LÖSUNG:</strong><br><br>
+                
+                <strong>Beispiel-Kosten für ein Konzert:</strong><br>
+                <table style="width: 100%; border-collapse: collapse; margin: 10px 0;">
+                    <tr style="background: #f0f0f0;">
+                        <th style="border: 1px solid #ddd; padding: 8px;">Was</th>
+                        <th style="border: 1px solid #ddd; padding: 8px;">Pro Person</th>
+                        <th style="border: 1px solid #ddd; padding: 8px;">× 4 Leute</th>
+                    </tr>
+                    <tr>
+                        <td style="border: 1px solid #ddd; padding: 8px;">Ticket</td>
+                        <td style="border: 1px solid #ddd; padding: 8px;">40€</td>
+                        <td style="border: 1px solid #ddd; padding: 8px;">160€</td>
+                    </tr>
+                    <tr>
+                        <td style="border: 1px solid #ddd; padding: 8px;">Bahn hin & zurück</td>
+                        <td style="border: 1px solid #ddd; padding: 8px;">15€</td>
+                        <td style="border: 1px solid #ddd; padding: 8px;">60€</td>
+                    </tr>
+                    <tr>
+                        <td style="border: 1px solid #ddd; padding: 8px;">Essen/Trinken</td>
+                        <td style="border: 1px solid #ddd; padding: 8px;">15€</td>
+                        <td style="border: 1px solid #ddd; padding: 8px;">60€</td>
+                    </tr>
+                    <tr style="background: #667eea; color: white; font-weight: bold;">
+                        <td style="border: 1px solid #ddd; padding: 8px;">GESAMT</td>
+                        <td style="border: 1px solid #ddd; padding: 8px;">70€</td>
+                        <td style="border: 1px solid #ddd; padding: 8px;">280€</td>
+                    </tr>
+                </table><br>
+                
+                <strong>Pro Person: 70€</strong><br>
+                Budget: 80€<br>
+                → <strong>JA, es reicht knapp!</strong> (Noch 10€ Reserve)<br><br>
+                
+                <strong>🎯 Rechentricks zum Schätzen:</strong><br><br>
+                
+                <strong>Variante 1 - Aufrunden (sicherer!):</strong><br>
+                • Ticket: 40€ → 40€<br>
+                • Bahn: 15€ → 20€ (sicher!)<br>
+                • Essen: 15€ → 20€ (man isst oft mehr!)<br>
+                <strong>Summe: 80€</strong> → Passt genau ins Budget!<br><br>
+                
+                <strong>Variante 2 - Abrunden (riskant!):</strong><br>
+                • Ticket: 40€ → 40€<br>
+                • Bahn: 15€ → 10€<br>
+                • Essen: 15€ → 10€<br>
+                <strong>Summe: 60€</strong> → Klingt gut, ABER in Wirklichkeit wird's teurer!<br><br>
+                
+                <strong>💡 Versteckte Kosten bedenken:</strong><br>
+                Was vergisst man oft?<br>
+                • Garderobe (2-5€)<br>
+                • Getränke im Konzert (5-8€ pro Getränk!)<br>
+                • Snacks (3-6€)<br>
+                • Merch / T-Shirt (20-40€)<br>
+                • Taxi, wenn man den letzten Zug verpasst (15-30€)<br><br>
+                
+                <strong>🎯 Faustregel:</strong><br>
+                <strong>Budget × 1,2</strong> = Realistische Kosten<br>
+                70€ × 1,2 = 84€ → Dann wird's eng mit 80€!
+            `;
+        }
+
+        function showSolution7() {
+            const feedback = document.getElementById('feedback7');
+            feedback.className = 'feedback correct';
+            feedback.innerHTML = `
+                <strong>✅ BEISPIEL-LÖSUNG (mit 2 Millionen Aufrufen):</strong><br><br>
+                
+                <strong>Ausgangssituation:</strong><br>
+                Video hat <strong>2.000.000 Aufrufe</strong><br>
+                YouTuber verdient ca. 2€ pro 1.000 Aufrufe<br><br>
+                
+                <strong>Schritt-für-Schritt:</strong><br><br>
+                
+                <strong>a) Runden auf Hunderttausender:</strong><br>
+                2.000.000 → <strong>2.000.000</strong> (ist schon rund!)<br>
+                <em>Bei z.B. 2.387.492 → 2.400.000 (näher bei 2,4 Mio)</em><br><br>
+                
+                <strong>b) In "pro 1.000" umrechnen:</strong><br>
+                2.000.000 ÷ 1.000 = <strong>2.000</strong><br>
+                <em>Erklärung: "Wie oft passt 1.000 in 2.000.000?" → 2.000 mal</em><br><br>
+                
+                <strong>c) Verdienst berechnen:</strong><br>
+                2.000 × 2€ = <strong>4.000€</strong><br><br>
+                
+                <strong>😱 Wow, 4.000€ für ein Video!</strong><br><br>
+                
+                <strong>⚠️ ABER ACHTUNG - Die Realität:</strong><br><br>
+                
+                <strong>1. Das ist BRUTTO (vor Steuern!):</strong><br>
+                4.000€ brutto → nach Steuern ca. 2.400€ netto (je nach Land)<br><br>
+                
+                <strong>2. Verdienst schwankt stark (1-3€ pro 1.000):</strong><br>
+                • Gaming-Videos: oft nur 1€ / 1.000 = <strong>2.000€</strong><br>
+                • Finanz-Videos: bis zu 5€ / 1.000 = <strong>10.000€</strong><br>
+                • Kinder-Videos: oft 0,50€ / 1.000 = <strong>1.000€</strong><br><br>
+                
+                <strong>3. Ein Video reicht nicht!</strong><br>
+                • Man braucht REGELMÄSSIG Videos (min. 2-3 pro Woche)<br>
+                • Es dauert Monate/Jahre, bis man 2 Mio. Aufrufe erreicht<br>
+                • Viele Videos "floppen" (nur 1.000-10.000 Aufrufe)<br><br>
+                
+                <strong>📊 Realistische Rechnung:</strong><br><br>
+                <strong>Kleiner YouTuber (50.000 Abonnenten):</strong><br>
+                • 4 Videos pro Monat<br>
+                • Je 50.000 Aufrufe<br>
+                • 2€ / 1.000 Aufrufe<br>
+                = 4 × 50.000 ÷ 1.000 × 2€ = <strong>400€ pro Monat</strong><br><br>
+                
+                <strong>Mittlerer YouTuber (500.000 Abonnenten):</strong><br>
+                • 8 Videos pro Monat<br>
+                • Je 200.000 Aufrufe<br>
+                • 2€ / 1.000 Aufrufe<br>
+                = 8 × 200.000 ÷ 1.000 × 2€ = <strong>3.200€ pro Monat</strong><br><br>
+                
+                <strong>Großer YouTuber (2 Mio. Abonnenten):</strong><br>
+                • 12 Videos pro Monat<br>
+                • Je 500.000 Aufrufe<br>
+                • 3€ / 1.000 Aufrufe<br>
+                = 12 × 500.000 ÷ 1.000 × 3€ = <strong>18.000€ pro Monat</strong><br><br>
+                
+                <strong>🎯 Fazit:</strong><br>
+                YouTuber sein <strong>kann</strong> viel Geld bringen - ABER:<br>
+                • Es ist harte Arbeit (Drehen, Schneiden, Ideen finden)<br>
+                • Man braucht viel Durchhaltevermögen<br>
+                • Die meisten verdienen in den ersten Jahren kaum was<br>
+                • Nur etwa 3-5% können davon leben
+            `;
+        }
+
+        function showSolution8() {
+            const feedback = document.getElementById('feedback8');
+            feedback.className = 'feedback correct';
+            feedback.innerHTML = `
+                <strong>✅ MUSTERLÖSUNG:</strong><br><br>
+                
+                <table style="width: 100%; border-collapse: collapse; margin: 15px 0;">
+                    <tr style="background: #667eea; color: white;">
+                        <th style="border: 1px solid #ddd; padding: 10px; text-align: left;">Situation</th>
+                        <th style="border: 1px solid #ddd; padding: 10px;">Runden?</th>
+                        <th style="border: 1px solid #ddd; padding: 10px; text-align: left;">Begründung</th>
+                    </tr>
+                    <tr>
+                        <td style="border: 1px solid #ddd; padding: 10px;">💊 Medizin: 1,5 ml</td>
+                        <td style="border: 1px solid #ddd; padding: 10px; text-align: center; background: #ffcccc;"><strong>NEIN!</strong></td>
+                        <td style="border: 1px solid #ddd; padding: 10px;">
+                            <strong>Gesundheit!</strong><br>
+                            • Zu viel = Vergiftung / Nebenwirkungen<br>
+                            • Zu wenig = Medizin wirkt nicht<br>
+                            • Immer GENAU dosieren!
+                        </td>
+                    </tr>
+                    <tr>
+                        <td style="border: 1px solid #ddd; padding: 10px;">🚌 Bus: 7:47 Uhr</td>
+                        <td style="border: 1px solid #ddd; padding: 10px; text-align: center; background: #ffcccc;"><strong>NEIN!</strong></td>
+                        <td style="border: 1px solid #ddd; padding: 10px;">
+                            <strong>Zeitplanung!</strong><br>
+                            • Bus um "ca. 8 Uhr" → Du kommst um 7:55<br>
+                            • Bus war schon um 7:47 weg!<br>
+                            • Bei Zügen/Bussen: GENAUE Zeit!
+                        </td>
+                    </tr>
+                    <tr>
+                        <td style="border: 1px solid #ddd; padding: 10px;">🍰 Rezept: 175g Mehl</td>
+                        <td style="border: 1px solid #ddd; padding: 10px; text-align: center; background: #ffcccc;"><strong>NEIN!</strong></td>
+                        <td style="border: 1px solid #ddd; padding: 10px;">
+                            <strong>Rezept funktioniert nicht!</strong><br>
+                            • 175g → 200g: Kuchen zu trocken<br>
+                            • 175g → 150g: Kuchen zu flüssig<br>
+                            • Beim Backen: Präzision wichtig!
+                        </td>
+                    </tr>
+                    <tr>
+                        <td style="border: 1px solid #ddd; padding: 10px;">🗺️ Entfernung Berlin-Hamburg</td>
+                        <td style="border: 1px solid #ddd; padding: 10px; text-align: center; background: #ccffcc;"><strong>JA, OK!</strong></td>
+                        <td style="border: 1px solid #ddd; padding: 10px;">
+                            <strong>Im Gespräch reicht ca.!</strong><br>
+                            • Genau: 289 km<br>
+                            • Im Gespräch: "ca. 300 km" völlig OK<br>
+                            • Niemand erwartet exakte km-Angabe
+                        </td>
+                    </tr>
+                </table><br>
+                
+                <strong>🎯 DIE GOLDENE REGEL:</strong><br><br>
+                
+                <strong>NICHT runden bei:</strong><br>
+                ❌ Gesundheit (Medizin, Dosierungen)<br>
+                ❌ Zeitplänen (Bus, Zug, Termin, Prüfung)<br>
+                ❌ Rezepten (Backen, Kochen)<br>
+                ❌ Geld zählen (Kassenabrechnung)<br>
+                ❌ Wissenschaft (Experimente, Messungen)<br>
+                ❌ Verträgen (Zinsen, Raten, Preise)<br><br>
+                
+                <strong>Runden ist OK bei:</strong><br>
+                ✅ Gesprächen ("Ich hab ca. 200€")<br>
+                ✅ Entfernungen erzählen ("ca. 50 km")<br>
+                ✅ Einwohnerzahlen ("fast 4 Millionen")<br>
+                ✅ Ungefähren Zeitangaben ("in etwa 2 Stunden")<br>
+                ✅ Schätzungen ("kostet ungefähr 100€")<br><br>
+                
+                <strong>💡 Faustregel:</strong><br>
+                Wenn es um <strong>Sicherheit</strong>, <strong>Gesundheit</strong> oder <strong>Geld</strong> geht → <strong>NICHT runden!</strong><br>
+                Bei <strong>Erzählungen</strong> und <strong>groben Angaben</strong> → <strong>Runden OK!</strong><br><br>
+                
+                <strong>🤔 Grenzfälle:</strong><br><br>
+                
+                <strong>Kontostand in der Banking-App:</strong><br>
+                • Anzeige in App: GENAU (1.234,56€)<br>
+                • Im Gespräch: GERUNDET ("Ich hab ca. 1.200€")<br><br>
+                
+                <strong>Fahrzeit zum Termin:</strong><br>
+                • Google Maps: 37 Minuten<br>
+                • Zu dir selbst: "ca. 40 Minuten" (mit Puffer!)<br>
+                • Dem Chef sagen: "In 45 Minuten da!" (sicher!)<br><br>
+                
+                <strong>Einkaufen:</strong><br>
+                • Artikel kostet 9,99€<br>
+                • Im Kopf rechnen: "10€" (schneller!)<br>
+                • An der Kasse: GENAU 9,99€ bezahlen
+            `;
+        }
+
+        function checkTask2() {
+            const a1 = parseInt(document.getElementById('task2a1').value);
+            const a2 = parseInt(document.getElementById('task2a2').value);
+            const a3 = parseInt(document.getElementById('task2a3').value);
+            const answer = document.querySelector('input[name="task2b"]:checked');
+
+            if (!a1 || !a2 || !a3 || !answer) {
+                showFeedback(2, false, "❌ Bitte fülle alle Felder aus!");
+                return;
+            }
+
+            let correct = true;
+            let message = "";
+
+            if (a1 === 9 && a2 === 4 && a3 === 7) {
+                message += "✅ Runden korrekt! ";
+                const sum = a1 + a2 + a3;
+                if (answer.value === 'ja' && sum === 20) {
+                    totalScore += 15;
+                    completedTasks++;
+                    message += `Deine Schätzung: ${sum}€ - das passt genau! ABER ACHTUNG: Der echte Preis ist 20,47€ - reicht also NICHT ganz! ⚠️`;
+                } else if (answer.value === 'nein') {
+                    totalScore += 15;
+                    completedTasks++;
+                    message += "Richtig gedacht! Man sollte sicherheitshalber AUFRUNDEN beim Budget!";
+                } else {
+                    correct = false;
+                    message += `Deine Rechnung: ${sum}€. Reicht das für 20€ Budget? Denk nochmal nach!`;
+                }
+            } else {
+                correct = false;
+                message = "❌ Beim Runden ist ein Fehler: 8,99€→9€, 4,49€→4€, 6,99€→7€";
+            }
+
+            updateProgress();
+            showFeedback(2, correct, message);
+            if (correct) {
+                document.querySelectorAll('#task2a1, #task2a2, #task2a3').forEach(el => el.disabled = true);
+                document.querySelectorAll('input[name="task2b"]').forEach(el => el.disabled = true);
+            }
+        }
+
+        function checkTask3() {
+            const benzinpreis = parseFloat(document.getElementById('benzinpreis').value);
+            const a = parseInt(document.getElementById('task3a').value);
+            const b = parseInt(document.getElementById('task3b').value);
+            const c = parseFloat(document.getElementById('task3c').value);
+
+            if (!benzinpreis || !a || !b || !c) {
+                showFeedback(3, false, "❌ Bitte fülle alle Felder aus!");
+                return;
+            }
+
+            let correct = true;
+            let message = "";
+
+            if (a === 600) {
+                message += "✅ a) Richtig: 30km × 20 Tage = 600km. ";
+            } else {
+                correct = false;
+                message += "❌ a) Falsch: 30km × 20 Tage = 600km. ";
+            }
+
+            if (b === 36) {
+                message += "✅ b) Richtig: 600km ÷ 100 × 6L = 36L. ";
+            } else {
+                correct = false;
+                message += "❌ b) Falsch: 600km ÷ 100 × 6L = 36L. ";
+            }
+
+            const expectedC = Math.round(36 * benzinpreis * 100) / 100;
+            const tolerance = Math.abs(c - expectedC) / expectedC;
+            if (tolerance < 0.05) {
+                totalScore += 15;
+                completedTasks++;
+                message += `✅ c) Richtig: 36L × ${benzinpreis}€ ≈ ${c}€. Das sind über ${(c*12).toFixed(0)}€ pro Jahr! 💸`;
+            } else {
+                correct = false;
+                message += `❌ c) Falsch: 36L × ${benzinpreis}€ = ${expectedC}€.`;
+            }
+
+            updateProgress();
+            showFeedback(3, correct, message);
+            if (correct) {
+                document.querySelectorAll('#benzinpreis, #task3a, #task3b, #task3c').forEach(el => el.disabled = true);
+            }
+        }
+
+        function checkTask4() {
+            const einwohner = parseInt(document.getElementById('task4a').value);
+            const pizzaEsser = parseInt(document.getElementById('task4b').value);
+            const pizzen = parseInt(document.getElementById('task4c').value);
+
+            if (!einwohner || !pizzaEsser || !pizzen) {
+                showFeedback(4, false, "❌ Bitte fülle alle Felder aus!");
+                return;
+            }
+
+            // Bei Fermi-Problemen gibt es keine "richtige" Antwort
+            // Wir prüfen nur, ob die Logik stimmt
+            const ratio1 = pizzaEsser / einwohner;
+            const ratio2 = pizzen / pizzaEsser;
+
+            if (ratio1 > 0.01 && ratio1 < 0.5 && ratio2 > 0.3 && ratio2 < 3) {
+                totalScore += 15;
+                completedTasks++;
+                const geld = pizzen * 8;
+                showFeedback(4, true, `✅ Gute Schätzung! ${pizzen} Pizzen/Tag klingt realistisch für ${einwohner.toLocaleString()} Einwohner. Das sind ca. ${geld.toLocaleString()}€ pro Tag! 🍕`);
+                document.querySelectorAll('#task4a, #task4b, #task4c').forEach(el => el.disabled = true);
+            } else {
+                showFeedback(4, false, "🤔 Prüfe deine Schätzung nochmal: Isst wirklich jeder 2. Pizza? Oder eher jeder 10.?");
+            }
+            updateProgress();
+        }
+
+        function checkTask5() {
+            const stundenTag = parseFloat(document.getElementById('task5a').value);
+            const stundenJahr = parseFloat(document.getElementById('task5b').value);
+            const tage = parseFloat(document.getElementById('task5c').value);
+
+            if (!stundenTag || !stundenJahr || !tage) {
+                showFeedback(5, false, "❌ Bitte fülle alle Felder aus!");
+                return;
+            }
+
+            const expectedJahr = Math.round(stundenTag * 365);
+            const expectedTage = Math.round(stundenJahr / 24);
+
+            if (Math.abs(stundenJahr - expectedJahr) < 50) {
+                if (Math.abs(tage - expectedTage) < 5) {
+                    totalScore += 15;
+                    completedTasks++;
+                    showFeedback(5, true, `✅ Krass! ${Math.round(tage)} Tage im Jahr am Handy! Das sind fast ${Math.round(tage/30)} Monate! 😱`);
+                    document.querySelectorAll('#task5a, #task5b, #task5c').forEach(el => el.disabled = true);
+                } else {
+                    showFeedback(5, false, `✅ Jahr stimmt! ❌ Tage falsch: ${stundenJahr}h ÷ 24 = ${expectedTage} Tage`);
+                }
+            } else {
+                showFeedback(5, false, `❌ ${stundenTag}h × 365 Tage = ${expectedJahr} Stunden pro Jahr`);
+            }
+            updateProgress();
+        }
+
+        // Auto-calculate for Task 6
+        document.getElementById('task6a').addEventListener('input', updateTask6);
+        document.getElementById('task6b').addEventListener('input', updateTask6);
+        document.getElementById('task6c').addEventListener('input', updateTask6);
+
+        function updateTask6() {
+            const a = parseFloat(document.getElementById('task6a').value) || 0;
+            const b = parseFloat(document.getElementById('task6b').value) || 0;
+            const c = parseFloat(document.getElementById('task6c').value) || 0;
+
+            document.getElementById('task6a_total').textContent = (a * 4).toFixed(2);
+            document.getElementById('task6b_total').textContent = (b * 4).toFixed(2);
+            document.getElementById('task6c_total').textContent = (c * 4).toFixed(2);
+
+            const total = (a + b + c) * 4;
+            const perPerson = a + b + c;
+
+            document.getElementById('task6_total').textContent = total.toFixed(2);
+            document.getElementById('task6_per_person').textContent = perPerson.toFixed(2);
+        }
+
+        function checkTask6() {
+            const answer = document.querySelector('input[name="task6"]:checked');
+            const perPerson = parseFloat(document.getElementById('task6_per_person').textContent);
+
+            if (!answer || perPerson === 0) {
+                showFeedback(6, false, "❌ Bitte fülle alle Felder aus und wähle eine Antwort!");
+                return;
+            }
+
+            const correct = (answer.value === 'ja' && perPerson <= 80) || (answer.value === 'nein' && perPerson > 80);
+            
+            if (correct) {
+                totalScore += 10;
+                completedTasks++;
+                const message = perPerson <= 80 ? 
+                    `✅ Richtig! Mit ${perPerson.toFixed(2)}€ pro Person passt es ins Budget!` :
+                    `✅ Richtig! ${perPerson.toFixed(2)}€ ist zu viel für 80€ Budget.`;
+                showFeedback(6, true, message);
+                document.querySelectorAll('#task6a, #task6b, #task6c').forEach(el => el.disabled = true);
+                document.querySelectorAll('input[name="task6"]').forEach(el => el.disabled = true);
+            } else {
+                showFeedback(6, false, `❌ Schau nochmal: Pro Person kostet es ${perPerson.toFixed(2)}€. Budget ist 80€.`);
+            }
+            updateProgress();
+        }
+
+        function checkTask7() {
+            const aufrufe = parseInt(document.getElementById('task7a').value);
+            const gerundet = parseInt(document.getElementById('task7b').value);
+            const per1000 = parseInt(document.getElementById('task7c').value);
+            const verdienst = parseInt(document.getElementById('task7d').value);
+
+            if (!aufrufe || !gerundet || !per1000 || !verdienst) {
+                showFeedback(7, false, "❌ Bitte fülle alle Felder aus!");
+                return;
+            }
+
+            let message = "";
+            let allCorrect = true;
+
+            // Runden prüfen (Toleranz: ±100000)
+            if (Math.abs(gerundet - aufrufe) < 100000 || gerundet === aufrufe) {
+                message += "✅ Runden OK. ";
+            } else {
+                message += "❌ Runden: Näher an volle Hunderttausender! ";
+                allCorrect = false;
+            }
+
+            // Division durch 1000
+            const expectedPer1000 = Math.round(gerundet / 1000);
+            if (Math.abs(per1000 - expectedPer1000) < 10) {
+                message += "✅ Division korrekt. ";
+            } else {
+                message += `❌ ${gerundet} ÷ 1000 = ${expectedPer1000}. `;
+                allCorrect = false;
+            }
+
+            // Verdienst
+            const expectedVerdienst = per1000 * 2;
+            if (Math.abs(verdienst - expectedVerdienst) < 100) {
+                totalScore += 10;
+                completedTasks++;
+                message += `✅ Verdienst richtig: ${verdienst.toLocaleString()}€! YouTuber sein kann sich lohnen! 💰`;
+            } else {
+                message += `❌ ${per1000} × 2€ = ${expectedVerdienst}€`;
+                allCorrect = false;
+            }
+
+            showFeedback(7, allCorrect, message);
+            if (allCorrect) {
+                document.querySelectorAll('#task7a, #task7b, #task7c, #task7d').forEach(el => el.disabled = true);
+            }
+            updateProgress();
+        }
+
+        function checkTask8() {
+            const answers = {
+                'task8a': 'nicht',  // Medizin
+                'task8b': 'nicht',  // Bus
+                'task8c': 'nicht',  // Rezept
+                'task8d': 'ok'      // Entfernung im Gespräch
+            };
+
+            let correctCount = 0;
+            let message = "";
+
+            for (let [name, correctAnswer] of Object.entries(answers)) {
+                const selected = document.querySelector(`input[name="${name}"]:checked`);
+                if (selected && selected.value === correctAnswer) {
+                    correctCount++;
+                }
+            }
+
+            if (correctCount === 4) {
+                totalScore += 10;
+                completedTasks++;
+                message = "✅ Perfekt! Du weißt genau, wann Runden gefährlich ist: Bei Gesundheit, Zeitplänen und Rezepten NICHT runden! 🎯";
+                document.querySelectorAll('input[type="radio"]').forEach(el => {
+                    if (el.name.startsWith('task8')) el.disabled = true;
+                });
+            } else {
+                message = `❌ ${correctCount}/4 richtig. Merke: Bei Medizin, Bus-Zeiten und Rezepten → NICHT runden! Bei Gesprächen über Entfernungen → OK!`;
+            }
+
+            showFeedback(8, correctCount === 4, message);
+            updateProgress();
+        }
+
+        function showFinalScore() {
+            const finalScoreDiv = document.getElementById('finalScore');
+            const emojiRating = document.getElementById('emojiRating');
+            const ratingText = document.getElementById('ratingText');
+            const finalPoints = document.getElementById('finalPoints');
+
+            finalPoints.textContent = totalScore;
+
+            let emoji, text;
+            if (totalScore >= 90) {
+                emoji = "🏆";
+                text = "Schätz-Master! Du bist ein Profi!";
+            } else if (totalScore >= 75) {
+                emoji = "⭐";
+                text = "Rundungs-Profi! Super gemacht!";
+            } else if (totalScore >= 60) {
+                emoji = "👍";
+                text = "Guter Start! Weiter so!";
+            } else {
+                emoji = "💪";
+                text = "Weiter üben - du schaffst das!";
+            }
+
+            emojiRating.textContent = emoji;
+            ratingText.textContent = text;
+            finalScoreDiv.style.display = 'block';
+            finalScoreDiv.scrollIntoView({ behavior: 'smooth' });
+        }
+    </script>
+</body>
+</html>
